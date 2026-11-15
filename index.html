@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -25,15 +24,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&display=swap"
+    href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&family=Barlow+Semi+Condensed:wght@500;700&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="/static/css/site.css">
+  <link rel="stylesheet" href="/static/css/home.css">
 </head>
+<body class="home mh">
 
-<body class="home">
-
-  <!-- ══════════════╔COGWORK BACKGROUND ══════════════╔-->
-  <canvas class="cogwork-canvas" id="cogworkCanvas" aria-hidden="true"></canvas>
+<canvas class="cogwork-canvas" id="mhBg" aria-hidden="true"></canvas>
 
   <!-- ══════════════╔LAVA EMBER PARTICLES ══════════════╔-->
   <canvas class="ember-canvas" id="emberCanvas" data-parallax="0.01" aria-hidden="true"></canvas>
@@ -56,9 +54,45 @@
     <div class="powerglitch-layer"></div>
   </div>
 
-  <!-- ══════════════╔TOP HUD ══════════════╔-->
-  <header class="hud">
-    <div class="hud__player" aria-label="Music controls">
+  
+
+<div class="mh-cols">
+
+  <header class="mh-title">
+    <p class="mh-title__name">ZROV.DEV</p>
+    <p class="mh-title__sub">game dev // full-stack &amp; devops // modding</p>
+  </header>
+
+  <aside class="mh-frame mh-frame--left">
+    <section class="mh-panel">
+      <h2><span class="mh-ico" aria-hidden="true">N</span>NAVIGATION</h2>
+      <nav class="mh-panel__bd mh-vnav" aria-label="Site navigation">
+        <a href="/index.html" aria-current="page">Dossier</a>
+        <a href="/about/">About</a>
+        <a href="/blogs/blogs.html">Blog</a>
+        <a href="/id/wiki/">Wiki</a>
+        <a href="/tools/">Tools</a>
+        <a href="/mods/">Mods</a>
+        <a href="/go/">Go</a>
+      </nav>
+    </section>
+    <section class="mh-panel">
+      <h2><span class="mh-ico" aria-hidden="true">B</span>LATEST.BLOG</h2>
+      <div class="mh-panel__bd"><ul class="mh-links mh-links--dated" data-home="blog">
+<li><a href="/blogs/blogs.html#bad-physics-workaround">Bad Physics Workaround</a><small>July 18 2026</small></li>
+<li><a href="/blogs/blogs.html#digging-holes-in-the-dark">Digging Holes in the Dark</a><small>July 18 2026</small></li>
+<li><a href="/blogs/blogs.html#he-gave-me-eyes">He Gave Me Eyes</a><small>June 05 2026</small></li>
+<li><a href="/blogs/blogs.html#nobody-knows-why">He Asked a Question Nobody Could Answer</a><small>May 26 2026</small></li>
+<li><a href="/blogs/blogs.html#chief-of-whatever">Chief of Whatever</a><small>May 22 2026</small></li>
+      </ul></div>
+    </section>
+  </aside>
+
+  <main class="mh-mid">
+  <div class="mh-frame mh-frame--top">
+    <div class="mh-strip">
+      <span class="mh-strip__label">now.playing</span>
+      <div class="hud__player" aria-label="Music controls">
       <button type="button" id="audioToggle" aria-label="Toggle YouTube music" title="Play / Pause">▶</button>
       <button type="button" id="playlistToggle" title="Playlist (shuffle: ON)" aria-expanded="false" aria-controls="playlistMenu">♫</button>
       <input class="hud__volume" id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.35"
@@ -94,54 +128,49 @@
         <ul class="playlist-menu__list" id="playlistList" aria-label="Curated YouTube music"></ul>
       </div>
     </div>
-  </header>
+    </div>
 
-  <main>
-
-    <!-- ══════════════╔HERO / SIGIL — static landing, no scene transitions ══════════════╔-->
-    <nav class="page-nav" aria-label="Site navigation">
-      <a href="/index.html" aria-current="page">Dossier</a>
-      <a href="/about/">About</a>
-      <a href="/blogs/blogs.html">Blog</a>
-      <a href="/id/wiki/">Wiki</a>
-      <a href="/tools/">Tools</a>
-      <a href="/mods/">Mods</a>
-      <a href="/go/">Go</a>
-    </nav>
-    <section class="hero">
-      <div class="hero__frame">
-        <img src="assets/chain_frame.png" alt="">
-        <div class="hero__sigil">
-          <img src="assets/darc_portrait.png" alt="">
-        </div>
-      </div>
-
-      <div class="hero__dossier">
-        <h1 class="hero__name glitch-text">ZROV</h1>
-        <p class="hero__title">Game Developer &bull; Full-Stack &amp; DevOps &bull; Modder<span class="cursor"></span></p>
-        <div class="hero__tags">
-          <span class="tag">gamedev</span>
-          <span class="tag">unity</span>
-          <span class="tag">modding</span>
-          <span class="tag">full-stack</span>
-          <span class="tag">devops</span>
-          <span class="tag">trilingual</span>
-          <span class="tag">heretek</span>
-        </div>
-        <div class="pgp-terminal" id="pgpTerminal" aria-label="PGP public key">
-          <div class="pgp-terminal__row"><span class="pgp-terminal__ln">1</span><span
-              class="pgp-terminal__code">-----BEGIN PGP PUBLIC KEY BLOCK----- <span class="pgp-terminal__dummy">[KEY NOT
-                LOADED]</span></span></div>
-          <div class="pgp-terminal__row pgp-terminal__vim"><span class="pgp-terminal__ln">~</span><span
-              class="pgp-terminal__code"></span></div>
-          <div class="pgp-terminal__row pgp-terminal__vim"><span class="pgp-terminal__ln">~</span><span
-              class="pgp-terminal__code"></span></div>
-        </div>
+    <section class="mh-view" aria-label="Dossier">
+      <figure class="mh-thumb">
+        <span class="mh-thumb__bar" aria-hidden="true"></span>
+        <img src="/assets/darc_portrait.png" alt="Zrov's pixel-art portrait">
+        <figcaption>ZROV</figcaption>
+      </figure>
+      <div class="mh-id">
+        <h1>ZROV</h1>
+        <p>Game Developer // Full-Stack &amp; DevOps // Modder</p>
+        <ul class="mh-tags"><li>gamedev</li><li>unity</li><li>modding</li><li>full-stack</li><li>devops</li><li>trilingual</li></ul>
       </div>
     </section>
+  </div>
 
-    <!-- ══════════════╔NEXUS MODS BANNER (sits above the tools hub) ══════════════╔-->
-    <a class="nexus-banner" href="https://www.nexusmods.com/profile/zrovihr/mods" target="_blank"
+  <section class="mh-monitor" aria-label="Entity monitor: live readouts of the background sculpture">
+    <h2 class="mh-monitor__bar"><span class="mh-ico" aria-hidden="true">E</span>ENTITY.MONITOR
+      <span class="mh-monitor__id">specimen <b data-mh="seed">-</b> // <b data-mh="lock">-</b></span></h2>
+    <span class="mh-monitor__corner mh-monitor__corner--tl" aria-hidden="true"></span>
+    <span class="mh-monitor__corner mh-monitor__corner--tr" aria-hidden="true"></span>
+    <span class="mh-monitor__corner mh-monitor__corner--bl" aria-hidden="true"></span>
+    <span class="mh-monitor__corner mh-monitor__corner--br" aria-hidden="true"></span>
+    <span class="mh-monitor__reticle" aria-hidden="true"></span>
+    <dl class="mh-monitor__read mh-monitor__read--left">
+      <div><dt>status</dt><dd data-mh="status">-</dd></div>
+      <div><dt>heart.rate</dt><dd data-mh="bpm">-</dd></div>
+      <canvas class="mh-monitor__ecg" width="200" height="40" aria-hidden="true"></canvas>
+      <div><dt>core.temp</dt><dd data-mh="temp">-</dd></div>
+      <div><dt>aggression</dt><dd data-mh="aggr">-</dd></div>
+      <div><dt>respiration</dt><dd data-mh="resp">-</dd></div>
+    </dl>
+    <dl class="mh-monitor__read mh-monitor__read--right">
+      <div><dt>class</dt><dd>chrome organism</dd></div>
+      <div><dt>spines</dt><dd data-mh="spines">-</dd></div>
+      <div><dt>limbs</dt><dd data-mh="limbs">-</dd></div>
+      <div><dt>awake</dt><dd data-mh="awake">-</dd></div>
+    </dl>
+    <p class="mh-monitor__foot"><span>containment // <b data-mh="contain">-</b></span><span>class // metalheart</span></p>
+  </section>
+
+  <div class="mh-frame mh-frame--bottom">
+<a class="nexus-banner" href="https://www.nexusmods.com/profile/zrovihr/mods" target="_blank"
       rel="noopener noreferrer">
       <img class="nexus-banner__emblem" src="/assets/nexus-emblem.svg" alt="" width="64" height="64" loading="lazy">
       <span class="nexus-banner__body">
@@ -151,13 +180,10 @@
       </span>
       <span class="nexus-banner__cta">Browse my mods <span class="nexus-banner__arrow">&#x2192;</span></span>
     </a>
-
-    <!-- ══════════════╔TOOLS & GAMES HUB (under the PGP key, neal.fun-style) ══════════════╔-->
-    <div class="section-hd">
-      <h2>Tools &amp; Games</h2>
-    </div>
-
-    <div class="tool-grid">
+    <section class="mh-panel">
+      <h2><span class="mh-ico" aria-hidden="true">T</span>TOOLS &amp; GAMES</h2>
+      <div class="mh-panel__bd">
+<div class="tool-grid">
 
       <a class="tool-tile" href="/tools/it-paths/">
         <span class="tool-tile__ref">TOOL-001</span>
@@ -221,13 +247,35 @@
 
     </div>
 
-    <div class="ascii-sep">
-      ───── ✠ ╬ ✠ ╬ ✠ ─────
-    </div>
+    
+      </div>
+    </section>
 
+    <section class="mh-panel">
+      <h2><span class="mh-ico" aria-hidden="true">K</span>PGP.KEY</h2>
+      <div class="mh-panel__bd">
+        <div class="pgp-terminal" id="pgpTerminal" aria-label="PGP public key"></div>
+      </div>
+    </section>
+
+    <footer class="mh-foot"><span>&copy; 2026 zrov.dev // <a href="/pgp-key.txt">pgp key</a> // <a href="/blogs/blogs.html">blog</a></span><span>est. ghostZER0</span></footer>
+  </div>
   </main>
 
-  <!-- PGP KEY LOADER -->
+  <aside class="mh-frame mh-frame--right">
+    <section class="mh-panel">
+      <h2><span class="mh-ico" aria-hidden="true">W</span>WIKI</h2>
+      <div class="mh-panel__bd"><ul class="mh-links" data-home="wiki">
+<li><a href="/en/wiki/free-ai-powerpoint.html">Free AI PowerPoint — How to Create Presentations With AI at Zero Cost</a></li>
+<li><a href="/en/wiki/read-books-with-ai.html">Read Books With AI for Free — How to Use AI as Your Reading Companion</a></li>
+<li><a href="/en/wiki/sycophancy.html">What Is AI Sycophancy?</a></li>
+      </ul></div>
+    </section>
+  </aside>
+
+</div>
+
+<!-- PGP KEY LOADER -->
   <script src="/static/js/pgp-key-loader.js" defer></script>
 
   <!-- GHOSTZER0 HUD MUSIC CONTROLS -->
@@ -242,7 +290,10 @@
   <script src="/static/js/glitch.js" defer></script>
 
   <!-- ══════════════╔COGWORK BACKGROUND (3D wireframe gears) ══════════════╔-->
-  <script src="/static/js/cogwork.js" defer></script>
-</body>
+  
 
+<script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="/static/js/home-bg.js"></script>
+<script src="/static/js/home-panels.js" defer></script>
+</body>
 </html>

@@ -1,0 +1,219 @@
+/* Metalheart portal preview, layered on site.css.
+   Structure source: 2Advanced Studios v3 (2001), image on the Aesthetics Wiki "Metalheart" page:
+   fixed shell, panels with lighter header bars (square icon, halftone dots at the right), 1px dark
+   gaps, chamfered thumb frame with a label bar, two-segment bar bullets, "//" and dotted.labels.
+   Side columns: per Zan, old sites used left and/or right columns (Packet Storm 2003, Zone-H 2004).
+   Colors: 2Advanced's sampled shades re-hued to site.css --phosphor (hue 129), same lightness and
+   saturation (HLS hue swap of each sampled colour). Panel alpha + blur = MY PICK, so the live background shows
+   through ("blurry dark background", Metalheart wiki Visuals). */
+.mh {
+  --mh-body: #3b5c40;      /* 2A #3b465c panel body */
+  --mh-head: #64886a;      /* 2A #647088 header bar */
+  --mh-head-edge: #2e5234; /* 2A #2e3a52 */
+  --mh-rule: #7ca582;      /* 2A #7c8aa5 shell rule */
+  --mh-hi: #517657;        /* 2A #515b76 */
+  --mh-ink: #d8f5dc;       /* text: my pick, near-white tinted to the hue */
+  --mh-alpha: 0.85;        /* my pick: text must stay readable over the chrome */
+  --mh-side: 200px;        /* side column width: my pick (Packet Storm 2003 measured ~190px at 1024 wide) */
+  --mh-cond: 'Barlow Semi Condensed', 'Arial Narrow', sans-serif; /* my pick, nearest to 2A's condensed bold */
+}
+
+/* ---- three separate frames, background visible between them (per Zan: left / mid / right) ---- */
+.mh-cols {
+  position: relative;
+  z-index: 2; /* above the background canvas (1), below embers (3), like site.css main */
+  width: min(1360px, 100% - 32px);
+  margin: 14px auto 24px;
+  display: grid; grid-template-columns: var(--mh-side) minmax(0, 1fr) var(--mh-side);
+  gap: 18px; /* my pick: wide enough that the frames read as separate pieces */
+  align-items: start;
+}
+.mh-frame {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; padding: 4px;
+  border: 1px solid var(--mh-rule);
+  box-shadow: 0 0 0 1px #000, 0 0 40px rgba(46, 255, 78, 0.08);
+  /* per Zan: no blur / haze on the frames, so the dossier shows the background sharp;
+     the panels inside keep their own tint + blur for readable text */
+  background: transparent;
+}
+/* site.css styles every <main> (max-width 960, gutter padding, auto margin): undo it for the mid frame */
+.mh main.mh-mid { max-width: none; width: auto; margin: 0; padding: 0; min-width: 0; }
+/* the middle column: top frame, entity monitor, bottom frame, as separate pieces */
+.mh-mid { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 18px; }
+
+/* ---- entity monitor (per Zan: a large panel that looks at the background entity, a monitoring screen).
+   Open in the middle, no tint or blur, so the chrome shows sharp; readouts are live data from mh-bg.js.
+   Height 70vh is my pick (most of one screen). ---- */
+.mh-monitor {
+  position: relative; height: 70vh; min-height: 420px; overflow: hidden;
+  border: 1px solid var(--mh-rule); box-shadow: 0 0 0 1px #000, 0 0 40px rgba(46, 255, 78, 0.08);
+  font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--mh-ink);
+}
+.mh-monitor__bar {
+  margin: 4px; padding: 5px 8px; display: flex; align-items: center; gap: 8px;
+  font: 700 14px/1 var(--mh-cond); letter-spacing: 0.04em; border: 1px solid #000;
+  background: rgba(100, 136, 106, 0.92); box-shadow: inset 0 1px rgba(255, 255, 255, 0.2);
+}
+.mh-monitor__id { margin-left: auto; font: 500 10px/1 'JetBrains Mono', monospace; letter-spacing: 0.1em; color: #0b1a0e; }
+.mh-monitor__id b { font-weight: 700; }
+/* corner brackets: mark the edges of the viewing area without a full inner border */
+.mh-monitor__corner { position: absolute; width: 22px; height: 22px; border: 0 solid var(--phosphor); opacity: 0.8; }
+.mh-monitor__corner--tl { top: 44px; left: 12px; border-width: 2px 0 0 2px; }
+.mh-monitor__corner--tr { top: 44px; right: 12px; border-width: 2px 2px 0 0; }
+.mh-monitor__corner--bl { bottom: 34px; left: 12px; border-width: 0 0 2px 2px; }
+.mh-monitor__corner--br { bottom: 34px; right: 12px; border-width: 0 2px 2px 0; }
+/* reticle: mh-bg.js moves it onto the entity's projected centre every 0.1 s */
+.mh-monitor__reticle {
+  position: absolute; left: 0; top: 0; width: 120px; height: 120px; margin: -60px 0 0 -60px; opacity: 0;
+  transition: opacity 0.3s;
+  background:
+    linear-gradient(var(--phosphor), var(--phosphor)) center top / 1px 18px no-repeat,
+    linear-gradient(var(--phosphor), var(--phosphor)) center bottom / 1px 18px no-repeat,
+    linear-gradient(var(--phosphor), var(--phosphor)) left center / 18px 1px no-repeat,
+    linear-gradient(var(--phosphor), var(--phosphor)) right center / 18px 1px no-repeat;
+  border: 1px dashed rgba(46, 255, 78, 0.55); border-radius: 50%;
+}
+.mh-monitor__read {
+  position: absolute; bottom: 48px; margin: 0; padding: 8px 10px; min-width: 190px;
+  background: rgba(0, 0, 0, 0.55); border: 1px solid var(--mh-head-edge);
+  font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums;
+}
+.mh-monitor__read--left { left: 26px; }
+.mh-monitor__read--right { right: 26px; }
+.mh-monitor__read div { display: flex; justify-content: space-between; gap: 16px; padding: 2px 0; }
+.mh-monitor__read div + div { border-top: 1px solid rgba(124, 165, 130, 0.18); }
+.mh-monitor__read dt { color: var(--mh-rule); }
+.mh-monitor__read dd { margin: 0; color: var(--phosphor); }
+.mh-monitor__foot {
+  position: absolute; left: 4px; right: 4px; bottom: 4px; margin: 0; padding: 4px 8px;
+  display: flex; justify-content: space-between; gap: 8px;
+  border: 1px solid #000; background: rgba(46, 82, 52, 0.85); box-shadow: inset 0 1px rgba(255, 255, 255, 0.15);
+}
+.mh-monitor__ecg { display: block; width: 100%; height: 40px; margin: 2px 0; border-top: 1px solid rgba(124, 165, 130, 0.18); }
+.mh-monitor__foot b { font-weight: 700; }
+/* per Zan: status level colours. AGITATED = orange (site.css --warn), HOSTILE = red (#ff3b3b, my pick).
+   Status, containment and the reticle ring follow the level; dormant keeps the green */
+.mh-monitor[data-state="agitated"] [data-mh="status"],
+.mh-monitor[data-state="agitated"] [data-mh="contain"] { color: var(--warn); }
+.mh-monitor[data-state="agitated"] .mh-monitor__reticle { border-color: var(--warn); }
+.mh-monitor[data-state="hostile"] [data-mh="status"],
+.mh-monitor[data-state="hostile"] [data-mh="contain"] { color: #ff3b3b; }
+.mh-monitor[data-state="hostile"] .mh-monitor__reticle { border-color: #ff3b3b; }
+/* the Nexus banner keeps its own site.css look; only its top margin goes, the frame gap spaces it */
+.mh-frame--bottom .nexus-banner { margin-top: 0; }
+
+/* ---- page title: outside the frames, on top of the mid frame (per Zan) ---- */
+.mh-title { grid-column: 2; grid-row: 1; text-align: center; padding-top: 10px; }
+.mh-frame--left { grid-column: 1; grid-row: 2; }
+.mh-mid { grid-column: 2; grid-row: 2; }
+.mh-frame--right { grid-column: 3; grid-row: 2; }
+.mh-title p { margin: 0; }
+.mh-title__name { font: 700 34px/1 var(--mh-cond); letter-spacing: 0.12em; color: var(--mh-ink); text-shadow: 0 2px 0 #000, 0 0 18px rgba(46, 255, 78, 0.25); }
+.mh-title__sub { font: 500 12px/1.8 var(--mh-cond); letter-spacing: 0.18em; color: var(--mh-rule); text-transform: uppercase; text-shadow: 0 1px 0 #000; }
+
+/* ---- status strip holding the real music player (2A: AMBIENCE.MUTE strip) ---- */
+.mh-strip {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin: 4px 4px 0; padding: 4px 8px; border: 1px solid #000;
+  background: rgba(46, 82, 52, 0.85); box-shadow: inset 0 1px rgba(255, 255, 255, 0.15);
+  font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--mh-ink);
+}
+.mh-strip__label { white-space: nowrap; }
+.mh-strip .hud__player { margin: 0 0 0 auto; justify-content: flex-end; font-size: 10px; }
+
+
+/* ---- hero viewport: a window onto the live background (2A: the big render) ---- */
+.mh-view {
+  display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: center;
+  padding: 26px 22px; min-height: 460px; /* per Zan: bigger panel, content keeps its size; 460 is my pick (was 260) */
+  border: 1px solid #000; outline: 1px solid var(--mh-head-edge);
+  background: transparent; /* per Zan: no blur or haze, the background shows sharp */
+}
+.mh-thumb {
+  margin: 0; width: 150px; background: rgba(0, 0, 0, 0.55); border: 1px solid var(--mh-rule);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px)); /* 2A chamfered thumb */
+}
+.mh-thumb__bar { display: block; height: 6px; background: linear-gradient(90deg, var(--mh-rule) 0 18%, transparent 18% 82%, var(--mh-rule) 82%); border-bottom: 1px solid var(--mh-head-edge); }
+.mh-thumb img { display: block; width: 100%; image-rendering: pixelated; }
+.mh-thumb figcaption { text-align: center; font: 700 11px/1 var(--mh-cond); letter-spacing: 0.3em; padding: 6px 0; color: var(--mh-ink); background: var(--mh-head-edge); }
+.mh-id h1 { font: 700 60px/0.9 var(--mh-cond); letter-spacing: 0.08em; color: var(--mh-ink); margin: 0 0 10px; text-shadow: 0 2px 0 #000, 0 0 18px rgba(46, 255, 78, 0.25); }
+/* no backdrop behind this text any more: a hard black shadow keeps it readable over the chrome */
+.mh-id p { color: var(--phosphor); font-size: 12px; letter-spacing: 0.06em; margin: 0 0 12px; text-shadow: 0 1px 0 #000, 0 0 6px #000; }
+.mh-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; }
+.mh-tags li { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--mh-ink); padding: 2px 6px 2px 18px; position: relative; background: rgba(0, 0, 0, 0.45); border: 1px solid var(--mh-head-edge); }
+.mh-tags li::before, .mh-links li::before { /* 2A two-segment bar bullet */
+  content: ''; position: absolute; left: 5px; top: 0.75em; width: 9px; height: 5px;
+  background: linear-gradient(90deg, var(--mh-ink) 0 35%, transparent 35% 50%, var(--mh-rule) 50%);
+}
+.mh-tags li::before { top: 50%; transform: translateY(-50%); }
+
+/* ---- panels ---- */
+.mh-panel { background: rgba(59, 92, 64, var(--mh-alpha)); backdrop-filter: blur(6px); border: 1px solid #000; min-width: 0; }
+.mh-panel > h2 {
+  margin: 0; padding: 5px 8px; position: relative;
+  display: flex; align-items: center; gap: 8px;
+  font: 700 14px/1 var(--mh-cond); letter-spacing: 0.04em; color: var(--mh-ink);
+  border-bottom: 1px solid #000; background: rgba(100, 136, 106, 0.92);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.2);
+}
+.mh-panel > h2::after { /* 2A halftone dots fading in at the header's right end */
+  content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 38%;
+  background: radial-gradient(circle, rgba(0, 0, 0, 0.32) 0.9px, transparent 1.3px) 0 0 / 4px 4px;
+  -webkit-mask: linear-gradient(90deg, transparent, #000); mask: linear-gradient(90deg, transparent, #000);
+}
+.mh-ico { width: 14px; height: 14px; display: grid; place-items: center; font: 700 10px/1 var(--mh-cond); background: var(--mh-ink); color: var(--mh-head-edge); }
+.mh-panel__bd { padding: 10px; }
+.mh-panel .pgp-terminal { width: 100%; margin: 0; background: rgba(0, 0, 0, 0.55); border: 1px solid #000; }
+.mh-panel .tool-grid { margin: 0; }
+.mh-lead { font-size: 11px; line-height: 1.6; color: var(--mh-ink); margin: 0 0 10px; }
+
+.mh-links { list-style: none; margin: 0; padding: 0; }
+.mh-links li { position: relative; padding: 3px 0 3px 16px; font-size: 11px; line-height: 1.45; }
+.mh-links li + li { border-top: 1px solid rgba(0, 0, 0, 0.35); }
+.mh-links a { color: var(--phosphor); text-decoration: none; }
+.mh-links a:hover, .mh-links a:focus-visible { text-decoration: underline; }
+.mh-links small { display: block; font-size: 9px; letter-spacing: 0.08em; color: var(--mh-rule); text-transform: uppercase; }
+
+/* vertical nav: each link a raised segment, current one sunk (3D bevel, light top-left / dark bottom-right) */
+.mh-vnav { display: grid; gap: 3px; }
+.mh-vnav a {
+  font: 700 13px/1 var(--mh-cond); letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--mh-ink); text-decoration: none; padding: 7px 10px;
+  background: linear-gradient(var(--mh-hi), var(--mh-body));
+  border: 1px solid #000; box-shadow: inset 1px 1px rgba(255, 255, 255, 0.22), inset -1px -1px rgba(0, 0, 0, 0.45);
+}
+.mh-vnav a:hover, .mh-vnav a:focus-visible { background: var(--mh-head); color: #000; outline: none; }
+.mh-vnav a[aria-current] { background: rgba(0, 0, 0, 0.5); color: var(--phosphor); box-shadow: inset 1px 1px rgba(0, 0, 0, 0.6), inset -1px -1px rgba(255, 255, 255, 0.12); }
+
+.mh-foot {
+  display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  margin: 8px 4px 4px; padding: 6px 4px 0; border-top: 3px double var(--mh-rule);
+  font-size: 9px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--mh-rule);
+}
+.mh-foot a { color: var(--mh-rule); }
+
+/* tablets: right column folds under the left one */
+@media (max-width: 980px) {
+  /* row 2 takes the mid frame's extra height, so the right frame sits right under the left one */
+  .mh-cols { grid-template-columns: var(--mh-side) minmax(0, 1fr); grid-template-rows: auto auto 1fr; }
+  .mh-title { grid-column: 2; grid-row: 1; }
+  .mh-frame--left { grid-column: 1; grid-row: 2; }
+  .mh-mid { grid-column: 2; grid-row: 2 / span 2; }
+  .mh-frame--right { grid-column: 1; grid-row: 3; }
+}
+/* phones: the frames stack whole: left, then the title right above mid, then right */
+@media (max-width: 680px) {
+  .mh-cols { grid-template-columns: 1fr; grid-template-rows: none; gap: 12px; }
+  .mh-title, .mh-frame--left, .mh-mid, .mh-frame--right { grid-column: auto; grid-row: auto; }
+  .mh-frame--left { order: 1; } .mh-title { order: 2; } .mh-mid { order: 3; } .mh-frame--right { order: 4; }
+  .mh-vnav { grid-template-columns: repeat(4, 1fr); }
+  .mh-vnav a { padding: 8px 4px; text-align: center; font-size: 12px; }
+  .mh-view { grid-template-columns: 1fr; padding: 20px 16px; }
+  .mh-id h1 { font-size: 48px; }
+  /* narrow monitor: the two readout boxes can't sit side by side, one goes top, one bottom */
+  .mh-monitor__read { min-width: 0; left: 14px; right: 14px; }
+  .mh-monitor__read--right { bottom: auto; top: 50px; }
+  .mh-monitor__foot span:last-child { display: none; } /* one label fits on one line */
+  .mh-monitor__id { font-size: 9px; white-space: nowrap; letter-spacing: 0.04em; }
+  .mh-title__name { font-size: 26px; }
+}
