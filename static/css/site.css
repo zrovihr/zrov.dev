@@ -984,6 +984,8 @@ body.postprocess-glitching .inventory-item {
 }
 
 #playlistToggle,
+#prevTrack,
+#nextTrack,
 #audioToggle {
   padding: 0.28rem 0.45rem;
   text-transform: none;
@@ -1102,6 +1104,8 @@ body.postprocess-glitching .inventory-item {
 
 .playlist-menu {
   position: absolute;
+  /* positioned siblings later in the DOM (home .mh-tags li) paint over a z-index:auto dropdown */
+  z-index: 50;
   top: calc(100% + 1px);
   right: 0;
   width: min(420px, calc(100vw - (var(--gutter) * 2)));

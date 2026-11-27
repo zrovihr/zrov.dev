@@ -3,6 +3,8 @@
   const audioToggle = document.getElementById('audioToggle');
   const volumeSlider = document.getElementById('volumeSlider');
   const playlistToggle = document.getElementById('playlistToggle');
+  const prevTrack = document.getElementById('prevTrack');
+  const nextTrack = document.getElementById('nextTrack');
   const playlistMenu = document.getElementById('playlistMenu');
   const playlistList = document.getElementById('playlistList');
   const playlistOpenAll = document.getElementById('playlistOpenAll');
@@ -668,6 +670,21 @@
     audioToggle.addEventListener('click', function () {
       toggleYoutubePlayback();
     });
+  }
+
+  // step through the queue in its current (possibly shuffled) order, wrapping at both ends
+  function stepTrack(delta) {
+    if (!playlistTracks.length) return;
+    var n = playlistTracks.length;
+    playYoutubeTrack((currentTrackIndex + delta + n) % n, true);
+  }
+
+  if (prevTrack) {
+    prevTrack.addEventListener('click', function () { stepTrack(-1); });
+  }
+
+  if (nextTrack) {
+    nextTrack.addEventListener('click', function () { stepTrack(1); });
   }
 
   if (playlistToggle) {

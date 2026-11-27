@@ -128,36 +128,38 @@
     }
 
     /* ── side text list (for people who hate the map) ── */
-    /* one horizontal strip: DIRECTORY | Accounts: links | Site: links (wraps when narrow) */
+    /* two panels (Accounts, Site), each one horizontal row: title | buttons (wraps when narrow).
+       Button text 17px = the map's .label size; padding / icon sizes are my pick. */
     .sidelist {
       border: 2px solid var(--frame);
       background: #0a0805;
-      padding: 10px 14px;
+      padding: 12px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px 22px;
+      gap: 10px 20px;
     }
     .sidelist__h {
-      font-weight: 700; font-size: 12px; letter-spacing: 2px;
+      flex: 0 0 96px;
+      font-weight: 700; font-size: 15px; letter-spacing: 2px;
       color: var(--frame); text-transform: uppercase;
-      padding-right: 16px;
-      border-right: 1px solid #3a2710;
     }
-    .sidelist__group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-    .sidelist__grp {
-      font-weight: 600; font-size: 10px; letter-spacing: 1.5px;
-      color: #7a6645; text-transform: uppercase;
-    }
-    .sidelist__links { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+    .sidelist__links { display: flex; flex-wrap: wrap; gap: 10px; flex: 1 1 0; min-width: 0; }
     .sidelist a {
-      display: flex; align-items: center; gap: 7px;
-      padding: 5px 2px; text-decoration: none;
-      color: #d8d2c7; font-size: 14px; letter-spacing: .3px;
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 16px; text-decoration: none;
+      color: #f2efe9; font-size: 17px; font-weight: 600; letter-spacing: .6px;
+      text-transform: uppercase; line-height: 1;
+      background: #140e06;
+      border: 1px solid #4a3216;
+      border-radius: 6px;
     }
-    .sidelist a:hover, .sidelist a:focus-visible { color: #fff; outline: none; }
+    .sidelist a:hover, .sidelist a:focus-visible {
+      color: #fff; outline: none; border-color: var(--frame); background: #22170a;
+    }
+    .sidelist a:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
     .sidelist a:hover svg { fill: var(--frame); }
-    .sidelist svg { width: 15px; height: 15px; fill: #8a6a36; flex: none; }
+    .sidelist svg { width: 22px; height: 22px; fill: var(--amber); flex: none; }
     .sidelist a.red svg { fill: var(--red); }
 
     /* ── plate / wordmark ── */
@@ -183,10 +185,15 @@
     }
     .backlink a:hover { color: var(--frame); }
 
-    /* narrow: the DIRECTORY title takes its own line, groups stack under it */
+    /* narrow: the panel title takes its own line, buttons wrap under it */
     @media (max-width: 860px) {
-      .sidelist { flex-direction: column; align-items: flex-start; }
-      .sidelist__h { border-right: 0; padding-right: 0; }
+      .sidelist { flex-direction: column; align-items: stretch; }
+      .sidelist__h { flex: none; }
+    }
+    /* phones: two buttons per row, full width, easy to hit with a thumb */
+    @media (max-width: 480px) {
+      .sidelist__links { display: grid; grid-template-columns: 1fr 1fr; }
+      .sidelist a { padding: 12px; font-size: 16px; }
     }
 
     /* ── mobile: drop the map, become a grid.
@@ -228,27 +235,26 @@
 
   <!-- ── plain text list, for people who'd rather read than navigate the map.
        per Zan: its own panel, horizontal, above the map ── -->
-  <nav class="sidelist" aria-label="Directory">
-    <div class="sidelist__h">Directory</div>
-    <div class="sidelist__group">
-      <div class="sidelist__grp">Accounts</div>
-      <div class="sidelist__links">
-        <a href="https://x.com/zrovihr" target="_blank" rel="noopener"><svg><use href="#i-x"/></svg>X</a>
-        <a href="https://www.twitch.tv/zrov_/" target="_blank" rel="noopener"><svg><use href="#i-twitch"/></svg>Twitch</a>
-        <a href="https://modrinth.com/user/zrov" target="_blank" rel="noopener"><svg><use href="#i-modrinth"/></svg>Modrinth</a>
-        <a href="https://www.nexusmods.com/profile/zrovihr/mods" target="_blank" rel="noopener"><svg><use href="#i-nexus"/></svg>Nexus Mods</a>
-        <a href="https://github.com/zrovihr" target="_blank" rel="noopener"><svg><use href="#i-github"/></svg>GitHub</a>
-      </div>
+  <!-- per Zan: Accounts and Site are separate panels, so the two kinds of link don't blur together -->
+  <nav class="sidelist" aria-label="Accounts">
+    <div class="sidelist__h">Accounts</div>
+    <div class="sidelist__links">
+      <a href="https://x.com/zrovihr" target="_blank" rel="noopener"><svg><use href="#i-x"/></svg>X</a>
+      <a href="https://www.twitch.tv/zrov_/" target="_blank" rel="noopener"><svg><use href="#i-twitch"/></svg>Twitch</a>
+      <a href="https://modrinth.com/user/zrov" target="_blank" rel="noopener"><svg><use href="#i-modrinth"/></svg>Modrinth</a>
+      <a href="https://www.nexusmods.com/profile/zrovihr/mods" target="_blank" rel="noopener"><svg><use href="#i-nexus"/></svg>Nexus Mods</a>
+      <a href="https://github.com/zrovihr" target="_blank" rel="noopener"><svg><use href="#i-github"/></svg>GitHub</a>
     </div>
-    <div class="sidelist__group">
-      <div class="sidelist__grp">Site</div>
-      <div class="sidelist__links">
-        <a class="red" href="/mods/"><svg><use href="#i-home"/></svg>The Mods</a>
-        <a href="/"><svg><use href="#i-home"/></svg>Home</a>
-        <a href="/blogs/blogs.html"><svg><use href="#i-blog"/></svg>Blog</a>
-        <a href="/en/wiki/"><svg><use href="#i-wiki"/></svg>Wiki</a>
-        <a href="/pgp-key.txt"><svg><use href="#i-key"/></svg>PGP Key</a>
-      </div>
+  </nav>
+
+  <nav class="sidelist" aria-label="Site">
+    <div class="sidelist__h">Site</div>
+    <div class="sidelist__links">
+      <a class="red" href="/mods/"><svg><use href="#i-home"/></svg>The Mods</a>
+      <a href="/"><svg><use href="#i-home"/></svg>Home</a>
+      <a href="/blogs/blogs.html"><svg><use href="#i-blog"/></svg>Blog</a>
+      <a href="/en/wiki/"><svg><use href="#i-wiki"/></svg>Wiki</a>
+      <a href="/pgp-key.txt"><svg><use href="#i-key"/></svg>PGP Key</a>
     </div>
   </nav>
 

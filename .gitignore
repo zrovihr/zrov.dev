@@ -11,6 +11,9 @@
 generate-sitemap.js
 tools/wiki-build/
 build-wiki.bat
+# local blog posting tool (writes blogs/posts/*.html + manifest.json) and its sitemap step
+post-blog.html
+build-blog.bat
 content/
 
 # Agent instruction files (not part of the public site)
