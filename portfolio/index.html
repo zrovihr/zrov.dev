@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zrov: Portfolio</title>
+  <meta name="description" content="Zrov's game development portfolio: student projects in C++ and Unity, built without teaching assistants.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/img/ghostZeroico.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+Double+Pica:ital@0;1&family=Spectral:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* p = scroll depth 0..1, set by the script below */
+      --p: 0;
+      --ink: #d9cfc4;
+      --ink-dim: #8a7f74;
+      --rust: #b2582a;
+      --stair-w: 160px;          /* = tile width (320px) / 2, the tile is rendered at 2x */
+    }
+    * { box-sizing: border-box; }
+    html { background: #050404; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font: 400 1.0625rem/1.65 "Spectral", Georgia, serif;
+      /* the shaft gets darker the deeper you go */
+      background:
+        radial-gradient(120% 60% at 70% 0%, rgba(60, 40, 30, calc(0.55 * (1 - var(--p)))), transparent 70%),
+        #070505;
+      min-height: 100vh;
+    }
+
+    /* ── the stair: fixed column at the right edge, next to the scrollbar ── */
+    .stair {
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      width: var(--stair-w);
+      background: url("/assets/rusty-stair-tile.png") repeat-y;
+      background-size: var(--stair-w) auto;
+      background-position: 0 var(--stair-y, 0px);
+      /* deeper = darker: brightness falls from 1 to 0.3 over the page */
+      filter: brightness(calc(1 - 0.7 * var(--p))) saturate(calc(1 - 0.5 * var(--p)));
+      pointer-events: none;
+      z-index: 1;
+    }
+    /* light falls from above: the top of the screen is lit, the bottom sinks into black */
+    .stair::after {
+      content: "";
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom,
+        rgba(5, 4, 4, 0) 0%,
+        rgba(5, 4, 4, calc(0.25 + 0.5 * var(--p))) 55%,
+        rgba(5, 4, 4, calc(0.6 + 0.25 * var(--p))) 100%),
+        url("/assets/textures/grain.png"); /* grain breaks up 8-bit banding in the dark gradient */
+    }
+    /* the faint lamp the light comes from, only near the top */
+    .stair::before {
+      content: "";
+      position: absolute; top: -40px; left: 50%;
+      width: 260px; height: 220px; transform: translateX(-50%);
+      background: radial-gradient(closest-side, rgba(255, 170, 110, calc(0.22 * (1 - var(--p) * 4))), transparent);
+      z-index: 2;
+      animation: flicker 7s steps(1) infinite;
+    }
+    @keyframes flicker {
+      0%, 100% { opacity: 1; }
+      41% { opacity: .55; } 42% { opacity: 1; }
+      44% { opacity: .3; }  45% { opacity: 1; }
+      78% { opacity: .8; }  79% { opacity: 1; }
+    }
+
+    .depth {
+      position: fixed;
+      right: calc(var(--stair-w) + 14px);
+      bottom: 18px;
+      z-index: 2;
+      font: italic 400 0.95rem/1 "IM Fell Double Pica", serif;
+      color: var(--ink-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    main {
+      position: relative;
+      z-index: 2;
+      max-width: 68ch;
+      margin: 0 auto;
+      padding: 0 calc(var(--stair-w) + 32px) 0 32px;
+      box-sizing: content-box;
+    }
+
+    .intro {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .intro h1 {
+      font: 400 clamp(3rem, 9vw, 6.5rem)/0.9 "IM Fell Double Pica", serif;
+      margin: 0 0 0.3em;
+      color: #e8ddd0;
+      letter-spacing: -0.01em;
+    }
+    .intro p { max-width: 46ch; color: var(--ink-dim); margin: 0; }
+    .intro .go {
+      margin-top: 3rem;
+      font-style: italic;
+      color: var(--rust);
+    }
+
+    .intro .note { margin-top: 1.2rem; font-size: 0.95rem; }
+
+    /* one floor per project, biggest first */
+    .floor {
+      padding: 16vh 0 10vh;
+      border-top: 1px solid rgba(178, 88, 42, 0.18);
+    }
+    .floor .lvl {
+      font: italic 400 1rem/1 "IM Fell Double Pica", serif;
+      color: var(--rust);
+      margin: 0 0 0.6rem;
+    }
+    .floor h2 {
+      font: 400 clamp(2rem, 5vw, 3rem)/1.1 "IM Fell Double Pica", "Yu Mincho", "Hiragino Mincho ProN", serif; /* mincho for the Japanese title */
+      margin: 0 0 0.4rem;
+      color: #e0d5c8;
+    }
+    .floor .facts { color: var(--ink-dim); margin: 0 0 1.6rem; font-size: 0.95rem; }
+    .floor ul { padding-left: 1.1rem; margin: 1.2rem 0; }
+    .floor li { margin: 0.35rem 0; }
+    .floor li::marker { color: var(--rust); }
+    .floor .wrong {
+      margin: 1.4rem 0 0;
+      padding-left: 1rem;
+      border-left: 1px solid rgba(178, 88, 42, 0.45);
+      color: #b9ada0;
+      font-style: italic;
+    }
+    .floor .wrong b { font-style: normal; font-weight: 600; color: var(--ink); }
+
+    /* video: a thumbnail until clicked, so the page loads nothing from YouTube but images */
+    .vid {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 1px solid #2a211c;
+      background: #000 center / cover no-repeat;
+      cursor: pointer;
+      padding: 0;
+      filter: grayscale(0.35) brightness(0.8);
+      transition: filter 0.3s;
+    }
+    .vid:hover, .vid:focus-visible { filter: none; }
+    .vid:focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; }
+    .vid span {
+      position: absolute; left: 1rem; bottom: 0.8rem;
+      font: italic 400 1.05rem/1 "IM Fell Double Pica", serif;
+      color: #f0e6da;
+      text-shadow: 0 1px 6px #000;
+    }
+    .vid iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+    .more dl { margin: 1.4rem 0 0; }
+    .more dt { font-weight: 600; color: var(--ink); margin-top: 1.1rem; }
+    .more dd { margin: 0.2rem 0 0; color: #b9ada0; }
+    a { color: #d98a5c; text-underline-offset: 3px; }
+    a:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
+
+    .bottom {
+      min-height: 80vh;
+      display: grid;
+      place-items: end center;
+      padding-bottom: 20vh;
+      color: var(--ink-dim);
+      font-style: italic;
+    }
+
+    @media (max-width: 640px) {
+      :root { --stair-w: 72px; }
+      main { padding: 0 calc(var(--stair-w) + 16px) 0 18px; }
+      .depth { right: calc(var(--stair-w) + 8px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .stair::before { animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="stair" aria-hidden="true"></div>
+<div class="depth" aria-hidden="true" id="depth">B1</div>
+
+<main>
+  <section class="intro">
+    <h1>Zrov</h1>
+    <p>Game programmer. C++ (DxLib, DirectX 11 shaders) and C# in Unity. Studied at a Japanese game development college.</p>
+    <p class="note">Every project below is a student project built without teaching assistants. No vibe coding: I wrote the code myself and learned from books and ChatGPT.</p>
+    <p class="note">Japanese (JLPT N2), English and Indonesian.</p>
+    <p class="go">Take the stairs down.</p>
+  </section>
+
+  <!-- Floors: one per project, biggest first. -->
+  <section class="floor" id="b1">
+    <p class="lvl">B1</p>
+    <h2>Dark Advent</h2>
+    <p class="facts">C++ with DxLib on DirectX 11. Solo. School project, second year, 7 months.</p>
+    <button class="vid" data-yt="exJd9Ax2OPQ" aria-label="Play the Dark Advent video"><span>Play the release and debug showcase (7:58)</span></button>
+    <ul>
+      <li><b>Gameplay:</b> the whole battle system with hit stop, simple physics, grid and AI pathfinding, a talent tree, and branching dialogue where choices change the game.</li>
+      <li><b>Graphics:</b> shadow maps, culling, tone mapping, image-based lighting, custom shaders on DxLib's DirectX 11 pipeline, UI, billboards, sprites and Effekseer effects, and a camera that moves with the distance to the target.</li>
+      <li><b>Systems:</b> CSV and JSON (nlohmann) data with language switching while the game runs, enemy stats from data, font loading, sound, input binding, delayed calls, and console and terminal debug tools.</li>
+    </ul>
+  </section>
+
+  <section class="floor" id="b2">
+    <p class="lvl">B2</p>
+    <h2>Shinobi Tactics</h2>
+    <p class="facts">C++ with DxLib. Solo. School project, second year, 1 month. My first small game engine.</p>
+    <button class="vid" data-yt="KoqfzvsdTCI" aria-label="Play the Shinobi Tactics video"><span>Play the sample (7:20)</span></button>
+    <ul>
+      <li>Turn-based stealth on an isometric grid.</li>
+      <li>Tilemaps built from text files.</li>
+    </ul>
+    <p class="wrong"><b>What went wrong:</b> I used shared pointers as a kind of garbage collection, and the tile palettes were built and destroyed every frame on top of that. Loading maps from text broke in many ways.</p>
+  </section>
+
+  <section class="floor" id="b3">
+    <p class="lvl">B3</p>
+    <h2>見つかるまで帰れへん</h2>
+    <p class="facts">Unity, VR. Team class project. I led the class on it.</p>
+    <button class="vid" data-yt="NjGZF5wjTV0" aria-label="Play the VR project video"><span>Play the short (0:53)</span></button>
+  </section>
+
+  <section class="floor" id="b4">
+    <p class="lvl">B4</p>
+    <h2>Animal Escape</h2>
+    <p class="facts">Unity. Team school project.</p>
+    <button class="vid" data-yt="ONNgKG-qtIM" aria-label="Play the Animal Escape video"><span>Play (0:19)</span></button>
+  </section>
+
+  <section class="floor" id="b5">
+    <p class="lvl">B5</p>
+    <h2>The tunnel never ends</h2>
+    <p class="facts">C++ with DxLib. Solo. First year, 6 months. My first game finished without an assistant. Awarded in ZeroDiv's corporate project.</p>
+    <button class="vid" data-yt="GpojTclhF2Q" aria-label="Play The tunnel never ends video"><span>Play (4:14)</span></button>
+    <p><a href="https://github.com/zrovihr/ZombieShooter2023">Source code on GitHub</a></p>
+  </section>
+
+  <section class="floor" id="b6">
+    <p class="lvl">B6</p>
+    <h2>B'LOONS SLAYER</h2>
+    <p class="facts">C++ with DxLib. Solo. School project, second year, 1 month, built during lessons.</p>
+    <button class="vid" data-yt="IMDpqrqky1o" aria-label="Play the B'LOONS SLAYER video"><span>Play (2:00)</span></button>
+  </section>
+
+  <section class="floor" id="b7">
+    <p class="lvl">B7</p>
+    <h2>Solitaire</h2>
+    <p class="facts">Unity. Solo. Second-year summer holiday, 3 weeks. Fully playable; a few bugs remain.</p>
+    <button class="vid" data-yt="2MW8QKoJqHA" aria-label="Play the Solitaire video"><span>Play (0:34)</span></button>
+  </section>
+
+  <section class="floor more" id="b8">
+    <p class="lvl">B8</p>
+    <h2>Further down</h2>
+    <dl>
+      <dt>Ranun The Shower (Unity, team)</dt>
+      <dd>A company project built by another class's team. I joined part-time to help: I made the merry-go-round mechanic and the picture-story (kamishibai) scenes, worked on the AI for a while, and worked inside their Git workflow.</dd>
+      <dt>Alchemy Shooter (Unity, WebGL)</dt>
+      <dd>Pirate Software Game Jam, solo, 5 days of work.</dd>
+      <dt>Opsec (Unity)</dt>
+      <dd>School project, second year, 6 months.</dd>
+      <dt>Breakout (Unity, Android)</dt>
+      <dd>Second year, made in 5 hours.</dd>
+    </dl>
+  </section>
+
+  <section class="bottom">
+    <p>At the bottom: my current project, a horror game on my own engine. Shown privately on request. <a href="/go/">Contact</a></p>
+  </section>
+</main>
+
+<script>
+  // Scroll drives two things: --p (0 at the top, 1 at the bottom) for the
+  // darkness, and --stair-y so the stair moves at its own speed (parallax).
+  const root = document.documentElement;
+  const depthEl = document.getElementById("depth");
+  const floors = [...document.querySelectorAll(".floor")];
+  // NOTE: 0.55 = stair speed relative to the page (look value, my pick).
+  // Below 1 so the stair feels further away than the text.
+  const STAIR_SPEED = 0.55;
+  let ticking = false;
+
+  function update() {
+    ticking = false;
+    const max = Math.max(1, root.scrollHeight - innerHeight);
+    const y = scrollY;
+    root.style.setProperty("--p", (y / max).toFixed(4));
+    root.style.setProperty("--stair-y", (-y * STAIR_SPEED).toFixed(1) + "px");
+    let floor = 0;
+    floors.forEach((f, i) => { if (f.getBoundingClientRect().top < innerHeight * 0.5) floor = i + 1; });
+    depthEl.textContent = floor === 0 ? "Ground" : "B" + floor;
+  }
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener("resize", update);
+  update();
+
+  // Videos: show YouTube's thumbnail; load the player only when clicked.
+  document.querySelectorAll(".vid").forEach(btn => {
+    const id = btn.dataset.yt;
+    btn.style.backgroundImage = `url("https://i.ytimg.com/vi/${id}/hqdefault.jpg")`;
+    btn.addEventListener("click", () => {
+      // a button can't hold an iframe, so swap it for a plain box of the same size
+      const box = document.createElement("div");
+      box.className = "vid";
+      box.style.filter = "none";
+      box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1" title="${btn.getAttribute("aria-label").replace("Play the ", "")}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+      btn.replaceWith(box);
+    }, { once: true });
+  });
+</script>
+</body>
+</html>
