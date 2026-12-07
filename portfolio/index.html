@@ -149,17 +149,68 @@
       background: #000 center / cover no-repeat;
       cursor: pointer;
       padding: 0;
-      filter: grayscale(0.35) brightness(0.8);
+      filter: brightness(0.85);
       transition: filter 0.3s;
     }
     .vid:hover, .vid:focus-visible { filter: none; }
     .vid:focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; }
+    /* play button: a ring with a triangle, centred, so it reads as a video at a glance */
+    .vid::before {
+      content: "";
+      position: absolute; left: 50%; top: 50%;
+      width: 76px; height: 76px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 2px solid rgba(240, 230, 218, 0.85);
+      background: rgba(10, 6, 4, 0.55);
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .vid::after {
+      content: "";
+      position: absolute; left: 50%; top: 50%;
+      /* the triangle's centre of mass sits right of its box centre, so nudge it left */
+      transform: translate(-35%, -50%);
+      border-style: solid;
+      border-width: 14px 0 14px 24px;
+      border-color: transparent transparent transparent #f0e6da;
+    }
+    .vid:hover::before, .vid:focus-visible::before { background: rgba(178, 88, 42, 0.85); border-color: #f0e6da; }
     .vid span {
-      position: absolute; left: 1rem; bottom: 0.8rem;
+      position: absolute; left: 0; right: 0; bottom: 0;
+      padding: 2.2rem 1rem 0.8rem;
+      text-align: left;
       font: italic 400 1.05rem/1 "IM Fell Double Pica", serif;
       color: #f0e6da;
-      text-shadow: 0 1px 6px #000;
+      background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.85));
     }
+    div.vid::before, div.vid::after { content: none; }
+
+    /* index: one thumbnail per video floor, jumps down to it */
+    .index { padding: 10vh 0 14vh; }
+    .index h2 {
+      font: 400 2rem/1 "IM Fell Double Pica", serif;
+      color: #cbbfb2;
+      margin: 0 0 1.6rem;
+    }
+    .index ol {
+      list-style: none; margin: 0; padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 1.4rem 1.1rem;
+    }
+    .index a { display: block; color: var(--ink); text-decoration: none; }
+    .index img {
+      display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
+      border: 1px solid #2a211c;
+      filter: brightness(0.7) sepia(0.25);
+      transition: filter 0.25s;
+    }
+    .index a:hover img, .index a:focus-visible img { filter: none; }
+    .index a:focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; }
+    .index .cap { display: block; margin-top: 0.45rem; font-size: 0.95rem; line-height: 1.3; }
+    .index .cap i { color: var(--rust); font-family: "IM Fell Double Pica", serif; margin-right: 0.4em; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     .vid iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
     .more dl { margin: 1.4rem 0 0; }
@@ -181,6 +232,7 @@
       :root { --stair-w: 72px; }
       main { padding: 0 calc(var(--stair-w) + 16px) 0 18px; }
       .depth { right: calc(var(--stair-w) + 8px); }
+      .index ol { grid-template-columns: repeat(2, 1fr); gap: 1rem 0.7rem; }
     }
     @media (prefers-reduced-motion: reduce) {
       .stair::before { animation: none; }
@@ -200,6 +252,12 @@
     <p class="note">Japanese (JLPT N2), English and Indonesian.</p>
     <p class="go">Take the stairs down.</p>
   </section>
+
+  <!-- filled by the script from the video floors below, so the list can't drift from the floors -->
+  <nav class="index" aria-labelledby="index-h">
+    <h2 id="index-h">Floors</h2>
+    <ol id="index-list"></ol>
+  </nav>
 
   <!-- Floors: one per project, biggest first. -->
   <section class="floor" id="b1">
@@ -241,7 +299,7 @@
     <p class="lvl">B4</p>
     <h2>Animal Escape</h2>
     <p class="facts">Unity. Team school project. I was the leader.</p>
-    <button class="vid" data-yt="ONNgKG-qtIM" aria-label="Play the Animal Escape video"><span>Play (0:19)</span></button>
+    <button class="vid" data-yt="ONNgKG-qtIM" aria-label="Play the Animal Escape video"><span>Play video (0:19)</span></button>
     <ul>
       <li><b>Leading:</b> split the work, checked everyone's work, and taught the team as we went.</li>
       <li><b>My own work:</b> the button mechanics, which change from stage to stage, hooking up the animations, a stochastic material, and placeholder textures.</li>
@@ -252,7 +310,7 @@
     <p class="lvl">B5</p>
     <h2>The tunnel never ends</h2>
     <p class="facts">C++ with DxLib. Solo. First year, 6 months. My first game finished without an assistant. Awarded in ZeroDiv's corporate project.</p>
-    <button class="vid" data-yt="GpojTclhF2Q" aria-label="Play The tunnel never ends video"><span>Play (4:14)</span></button>
+    <button class="vid" data-yt="GpojTclhF2Q" aria-label="Play The tunnel never ends video"><span>Play video (4:14)</span></button>
     <p><a href="https://github.com/zrovihr/ZombieShooter2023">Source code on GitHub</a></p>
   </section>
 
@@ -260,14 +318,14 @@
     <p class="lvl">B6</p>
     <h2>B'LOONS SLAYER</h2>
     <p class="facts">C++ with DxLib. Solo. School project, second year, 1 month, built during lessons.</p>
-    <button class="vid" data-yt="IMDpqrqky1o" aria-label="Play the B'LOONS SLAYER video"><span>Play (2:00)</span></button>
+    <button class="vid" data-yt="IMDpqrqky1o" aria-label="Play the B'LOONS SLAYER video"><span>Play video (2:00)</span></button>
   </section>
 
   <section class="floor" id="b7">
     <p class="lvl">B7</p>
     <h2>Solitaire</h2>
     <p class="facts">Unity. Solo. Second-year summer holiday, 3 weeks. Fully playable; a few bugs remain.</p>
-    <button class="vid" data-yt="2MW8QKoJqHA" aria-label="Play the Solitaire video"><span>Play (0:34)</span></button>
+    <button class="vid" data-yt="2MW8QKoJqHA" aria-label="Play the Solitaire video"><span>Play video (0:34)</span></button>
   </section>
 
   <section class="floor more" id="b8">
@@ -314,6 +372,27 @@
   addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   addEventListener("resize", update);
   update();
+
+  // Index: one thumbnail per floor that has a video, linking to that floor.
+  const list = document.getElementById("index-list");
+  floors.forEach(f => {
+    const vid = f.querySelector(".vid");
+    if (!vid) return;
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = "#" + f.id;
+    const img = document.createElement("img");
+    img.src = `https://i.ytimg.com/vi/${vid.dataset.yt}/mqdefault.jpg`;
+    img.alt = "";
+    img.loading = "lazy";
+    const cap = document.createElement("span");
+    cap.className = "cap";
+    cap.innerHTML = `<i>${f.querySelector(".lvl").textContent}</i>`;
+    cap.append(f.querySelector("h2").textContent);
+    a.append(img, cap);
+    li.append(a);
+    list.append(li);
+  });
 
   // Videos: show YouTube's thumbnail; load the player only when clicked.
   document.querySelectorAll(".vid").forEach(btn => {
